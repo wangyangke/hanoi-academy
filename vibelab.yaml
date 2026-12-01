@@ -12,7 +12,7 @@ version:
   name: "0.16.0"
   notes: "汉诺塔学院 0.16.0：中央操作台与多窗口联动，18 阶冒险、两级提示、操作回放、成就收藏与离线语音教学。"
 build:
-  repo_url: ""
+  repo_url: "https://github.com/wangyangke/hanoi-academy"
   repo_visibility: "public"
   tech_stack: android_spatial
   ai_tool: "Codex CLI"
