@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.SpatialMath" parent="android:Theme.Translucent.NoTitleBar.Fullscreen" />
+</resources>

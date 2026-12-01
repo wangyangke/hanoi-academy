@@ -1,0 +1,20 @@
+# 构建产物
+**/build/
+build/
+.gradle/
+# 本地配置
+local.properties
+.idea/
+*.iml
+.kotlin/
+.scratch/
+# 打包产物（平台从源码构建，APK 不入库）
+dist/
+releases/
+demo/*.apk
+*.apk
+*.aab
+# 依赖
+node_modules/
+# Vibe Lab 本地状态
+.vibelab/

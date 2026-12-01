@@ -1,0 +1,27 @@
+[
+  {
+    "asset": "correct.wav",
+    "text": "找到了！这一步，让小圆环离家更近啦。",
+    "durationMs": 3818
+  },
+  {
+    "asset": "try-again.wav",
+    "text": "再看看。只能拿最上面的一块，下面大，上面小。找找更接近终点的一步。",
+    "durationMs": 7463
+  },
+  {
+    "asset": "detour.wav",
+    "text": "这一步可以搬过去，但会绕远路。再找找，让圆环更接近终点的一步。",
+    "durationMs": 6663
+  },
+  {
+    "asset": "rule-correct.wav",
+    "text": "发现了！只拿最上面的圆环，下面大，上面小。这一步符合规则！",
+    "durationMs": 6714
+  },
+  {
+    "asset": "rule-again.wav",
+    "text": "再看看。只能拿最上面的圆环，大圆环不能放在小圆环上面。你能找到符合规则的一步吗？",
+    "durationMs": 8938
+  }
+]

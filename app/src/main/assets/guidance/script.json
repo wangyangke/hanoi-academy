@@ -1,0 +1,38 @@
+[
+  {
+    "asset": "encouragement.wav",
+    "text": "慢慢想，没关系。小星星陪着你，可以先看看最上面的圆环。",
+    "durationMs": 6909,
+    "voice": "Tingting",
+    "rate": 150,
+    "pcmGain": 0.82,
+    "playbackGain": 0.72
+  },
+  {
+    "asset": "invitation.wav",
+    "text": "想听一点线索吗？可以点小星星的线索按钮，我们一起试试看。",
+    "durationMs": 6885,
+    "voice": "Tingting",
+    "rate": 150,
+    "pcmGain": 0.82,
+    "playbackGain": 0.72
+  },
+  {
+    "asset": "rule.wav",
+    "text": "没关系，我们慢慢来。一次只搬最上面的一个圆环，下面大，上面小。",
+    "durationMs": 7699,
+    "voice": "Tingting",
+    "rate": 150,
+    "pcmGain": 0.82,
+    "playbackGain": 0.72
+  },
+  {
+    "asset": "placement.wav",
+    "text": "别着急。把圆环移到柱子上方，看到绿色光圈，再轻轻松开手。",
+    "durationMs": 7508,
+    "voice": "Tingting",
+    "rate": 150,
+    "pcmGain": 0.82,
+    "playbackGain": 0.72
+  }
+]

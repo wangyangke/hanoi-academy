@@ -1,0 +1,10 @@
+Spatial Math Lab uses PICO Spatial SDK APIs and Gradle Wrapper.
+
+Application bootstrapping and spatial window integration were informed by PICO's
+Apache-2.0 licensed Spatial UI and Welcome Space samples:
+Copyright 2025 - 2026 PICO. All rights reserved.
+https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialUI
+https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-WelcomeSpace
+
+No third-party sample 3D models, textures, or audio assets are bundled.
+PICO SDK binaries remain subject to their respective vendor terms.
