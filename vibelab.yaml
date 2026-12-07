@@ -10,8 +10,8 @@ app:
   detail_images: [ vibelab-assets/detail-1.png, vibelab-assets/detail-2.png, vibelab-assets/detail-3.png ]
   videos: []
 version:
-  name: "0.16.0"
-  notes: "汉诺塔学院 0.16.0：中央操作台与多窗口联动，18 阶冒险、两级提示、操作回放、成就收藏与离线语音教学。"
+  name: "0.17.0"
+  notes: "汉诺塔学院 0.17.0：移除未被引用的 intro 离线语音资源；对齐开发环境说明（Java 17 编译目标 / AGP 8.13.2）与默认窗口尺寸；收藏册盘数筛选兜底，回看初始局面改标「开局局面」、不再显示第 0 步；刷新提交草稿，README 0.6.0 小节标注为历史记录。玩法、五窗口联动与 18 阶冒险保持不变。"
 build:
   repo_url: "https://github.com/wangyangke/hanoi-academy"
   repo_visibility: "public"
