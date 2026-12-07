@@ -279,7 +279,8 @@ private fun StepsContent(store: GameStore, modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth()
                 // design-style: design-surface replay-play
                 .background(KidsColors.sky, RoundedCornerShape(26.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("正在回看第 ${store.replayIndex} / ${game.steps} 步", color = KidsColors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(if (store.replayIndex == 0) "正在回看开局局面 · 共 ${game.steps} 步" else "正在回看第 ${store.replayIndex} / ${game.steps} 步",
+                    color = KidsColors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Action("前一步", store.replayIndex != 0) { store.pauseReplay(); store.stepReplay(-1) }
                     Action(if (store.replayPlaying) "停一下" else "播放", primary = true) { store.playReplay() }
@@ -483,7 +484,7 @@ private fun ResultMetric(label: String, value: String, fill: Color, modifier: Mo
 
 @Composable
 internal fun Collection(store: GameStore) {
-    var disks by remember { mutableStateOf(store.game.board.diskCount) }
+    var disks by remember { mutableStateOf(store.game.board.diskCount.takeIf { it in 3..4 } ?: 3) }
     var withHints by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()
         // design-style: design-surface collection-button

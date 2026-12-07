@@ -166,7 +166,9 @@ internal fun CompanionWindowPage(store: GameStore, modifier: Modifier = Modifier
             Text("${store.game.steps} 步 · ${if (store.completed) "任务完成" else "慢慢想，没关系"}",
                 color = KidsColors.ink, fontSize = 32.sp, fontWeight = FontWeight.Bold)
             Text(store.message, color = KidsColors.ink, fontSize = 24.sp)
-            if (store.replayIndex != null) Text("正在回看第 ${store.replayIndex} 步，当前游戏保留在第 ${store.game.steps} 步。",
+            if (store.replayIndex != null) Text(
+                if (store.replayIndex == 0) "正在回看开局局面，当前游戏保留在第 ${store.game.steps} 步。"
+                else "正在回看第 ${store.replayIndex} 步，当前游戏保留在第 ${store.game.steps} 步。",
                 color = KidsColors.violet, fontSize = 22.sp)
             Action("到任务窗口选关", primary = true, modifier = Modifier.fillMaxWidth()) {
                 store.openMap(); onOpenWindow(TASKS_WINDOW)
@@ -243,8 +245,11 @@ internal fun ReplayWindowPage(store: GameStore, modifier: Modifier = Modifier, o
     SupportWindow("小脚印复盘", "回看每一步为什么这样搬，中间塔台同步演示", modifier, onClose) {
         Text("当前任务：${store.modeTitle}", color = KidsColors.violet, fontSize = 24.sp)
         val index = store.replayIndex
-        Text(if (index == null) "已留下 ${store.game.steps} 步小脚印" else "正在回看第 $index / ${store.game.steps} 步",
-            color = KidsColors.ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(when {
+            index == null -> "已留下 ${store.game.steps} 步小脚印"
+            index == 0 -> "正在回看开局局面 · 共 ${store.game.steps} 步"
+            else -> "正在回看第 $index / ${store.game.steps} 步"
+        }, color = KidsColors.ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         BoardThumbnail(store.displayBoard, Modifier.fillMaxWidth().height(120.dp))
         if (index == null) {
             Action("开始回看", !store.inTutorial && !store.inQuiz && store.game.history.isNotEmpty() && store.drag == null,

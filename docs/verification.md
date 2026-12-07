@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | Kotlin 规则测试 | 6 项通过 | 合法移动、撤销分支、存档历史重建、7 与 15 步最优通关、全部 108 个三盘和四盘局面的提示路径、落点判断、回放快照 |
 | Android 会话测试 | 4 项通过 | 迟到拖拽事件、非法落点与计步、本地存档恢复、两级提示、回放只读、音效开关保存 |
-| APK 构建 | 成功 | Gradle 8.13、AGP 8.10.0、Kotlin 2.0.21、PICO Spatial SDK 6.1.9 |
+| APK 构建 | 成功 | Gradle 8.13、AGP 8.13.2、Kotlin 2.0.21、PICO Spatial SDK 6.1.9 |
 | Android Lint | 无错误 | 保留工具与依赖更新、目标 Android API、ARM64 专用配置等提示；未声称零警告 |
 | APK 签名 | 验证通过 | 开发测试签名，APK Signature Scheme v2 |
 | PICO 模拟器安装与启动 | 成功 | 官方 20260902 macOS 版本，`swan_arm64`，Android API 36 |

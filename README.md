@@ -13,8 +13,8 @@ python3 scripts/smoke_tutorial.py DEVICE_SERIAL
 
 ## 开发环境
 
-- Java 21，Android SDK Platform 36。
-- Gradle 8.13，Android Gradle Plugin 8.10.0，Kotlin 2.0.21。
+- Java 17 编译目标（JDK 21 工具链），Android SDK Platform 36。
+- Gradle 8.13，Android Gradle Plugin 8.13.2，Kotlin 2.0.21。
 - PICO Spatial SDK 6.1.9，兼容的 PICO OS 6 真机或 PICO 模拟器。
 - ARM64 应用，最低 Android API 35。普通手机上的平面运行不在当前版本范围内。
 
