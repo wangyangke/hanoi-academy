@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:name=".platform.MathApplication" android:label="汉诺塔学院" android:icon="@mipmap/ic_launcher"
+    <application android:name=".platform.MathApplication" android:label="汉诺塔学院" android:icon="@mipmap/ic_launcher_hanoi" android:roundIcon="@mipmap/ic_launcher_hanoi_round"
         android:allowBackup="false" android:supportsRtl="true" android:theme="@style/Theme.SpatialMath">
         <activity android:name=".platform.LaunchActivity" android:exported="true">
             <intent-filter>
