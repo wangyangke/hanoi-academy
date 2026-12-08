@@ -87,9 +87,9 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
         message = "回到自由搬家啦，原来的小脚印都还在。"
         save()
     }
-    private fun startFreeImpl(disks: Int) { require(disks in 3..4); resumeFree(); reset(disks) }
+    private fun startFreeImpl(disks: Int) { require(disks in 3..7); resumeFree(); reset(disks) }
     internal fun requestFree(disks: Int) = playerTransition {
-        require(disks in if (inAdventure) 3..7 else 3..4)
+        require(disks in 3..7)
         when {
             freeDiskCount == disks -> resumeFreeImpl()
             hasFreeProgress -> pendingFreeDiskCount = disks
@@ -156,9 +156,7 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
     val displayDrag get() = tutorialStep?.let { tutorialDrag(it, tutorialFraction) } ?: drag
     var stars by mutableStateOf(loaded.stars)
         private set
-    var bestThree by mutableStateOf(loaded.bestThree)
-        private set
-    var bestFour by mutableStateOf(loaded.bestFour)
+    var freeBest by mutableStateOf(loaded.freeBest)
         private set
     var stickers by mutableStateOf(loaded.stickers)
         private set
@@ -205,7 +203,7 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
     private var rewardClaimed: Boolean
         get() = activity?.claimed ?: freeRewardClaimed
         set(value) { activity?.let { activity = it.copy(claimed = value) } ?: run { freeRewardClaimed = value } }
-    fun best(disks: Int) = if (disks == 3) bestThree else bestFour
+    fun best(disks: Int) = freeBest[disks] ?: 0
     private fun startTutorialImpl() {
         pendingFreeDiskCount = null
         collectionOpen = false; mapOpen = false
@@ -303,7 +301,7 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
             message = "重新出发啦！这一关回到起点，小脚印从零开始。"
             return
         }
-        require(disks in 3..4)
+        require(disks in 3..7)
         stopReplay()
         cancel()
         usedHint = false; rewardClaimed = false; earnedStars = 0; newStickers = emptyList()
@@ -520,7 +518,7 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
         stickers = stickers + additions
         stars += earnedStars
         if (oldBest == 0 || game.steps < oldBest) {
-            if (disks == 3) bestThree = game.steps else bestFour = game.steps
+            freeBest = freeBest + (disks to game.steps)
         }
         recordCompletion(
             mode = CompletionMode.Free,
@@ -612,7 +610,7 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
     }
     private fun persist() {
         repository.save(SavedSession(freeGame, freeUsedHint, freeRewardClaimed, activity,
-            activity?.takeIf { !it.quiz } ?: savedAdventure, stars, bestThree, bestFour,
+            activity?.takeIf { !it.quiz } ?: savedAdventure, stars, freeBest,
             stickers.toSet(), results.toList(), currentPlayer, completionRecords.toList(),
             adventureBest.toMap(), quizCompleted.toSet(), soundEnabled, tutorialSeen))
     }
@@ -625,6 +623,9 @@ fun label(column: Int) = ('A'.code + column).toChar().toString()
 
 internal val stickerTitles = linkedMapOf(
     "first" to "第一次搬家", "complete3" to "三环小能手", "complete4" to "四环挑战者",
+    "complete5" to "五环小能手", "complete6" to "六环小能手", "complete7" to "七环小能手",
     "independent3" to "三环独立完成", "independent4" to "四环独立完成",
+    "independent5" to "五环独立完成", "independent6" to "六环独立完成", "independent7" to "七环独立完成",
     "shortest3" to "三环最短路线", "shortest4" to "四环最短路线",
+    "shortest5" to "五环最短路线", "shortest6" to "六环最短路线", "shortest7" to "七环最短路线",
 )

@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 internal data class SavedSession(
     val free: Game = Game(), val hinted: Boolean = false, val claimed: Boolean = false,
     val activity: AdventureSession? = null, val adventure: AdventureSession? = null,
-    val stars: Int = 0, val bestThree: Int = 0, val bestFour: Int = 0,
+    val stars: Int = 0, val freeBest: Map<Int, Int> = emptyMap(),
     val stickers: Set<String> = emptySet(), val results: List<PersonalResult> = emptyList(),
     val player: LocalPlayer = LocalPlayer(), val completionRecords: List<CompletionRecord> = emptyList(),
     val adventureBest: Map<Int, Int> = emptyMap(), val quizCompleted: Set<Int> = emptySet(),
@@ -82,6 +82,13 @@ internal class SessionRepository(context: Context, name: String) : HanoiReposito
         internal fun awaitWrites() { writer.submit {}.get(10, TimeUnit.SECONDS) }
         private fun checksum(raw: String) = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
+        /** Merges legacy best3/best4 into the stored freeBest map; keeps the shorter route, drops out-of-range disks. */
+        internal fun migrateFreeBest(best3: Int, best4: Int, stored: Map<Int, Int>): Map<Int, Int> {
+            val merged = stored.filterKeys { it in 3..7 }.toMutableMap()
+            if (best3 > 0) merged[3] = minOf(merged[3] ?: Int.MAX_VALUE, best3)
+            if (best4 > 0) merged[4] = minOf(merged[4] ?: Int.MAX_VALUE, best4)
+            return merged
+        }
         private fun envelope(raw: String?): JSONObject? = runCatching {
             val data = JSONObject(raw ?: return null)
             require(data.getInt("version") == 1)
@@ -117,6 +124,15 @@ internal class SessionRepository(context: Context, name: String) : HanoiReposito
                 val values = JSONObject(data.getString("adventureBest"))
                 Adventure.levels.indices.mapNotNull { id -> values.optInt(id.toString()).takeIf { it in 1..10000 }?.let { id to it } }.toMap()
             }.getOrElse { recovery.adventureBest }
+            val storedFreeBest = runCatching {
+                val values = JSONObject(data.getString("freeBest"))
+                (3..7).mapNotNull { disks -> values.optInt(disks.toString()).takeIf { it in 1..10000 }?.let { disks to it } }.toMap()
+            }.getOrElse { emptyMap() }
+            val freeBest = migrateFreeBest(
+                number("best3") { recovery.freeBest[3] ?: 0 },
+                number("best4") { recovery.freeBest[4] ?: 0 },
+                storedFreeBest,
+            )
             val player = runCatching {
                 val value = JSONObject(data.getString("player"))
                 LocalPlayer(value.getString("id"), value.getString("displayName")).also {
@@ -128,7 +144,7 @@ internal class SessionRepository(context: Context, name: String) : HanoiReposito
                 if (free != null) freeData!!.optBoolean("usedHint") else recovery.hinted,
                 if (free != null) freeData!!.optBoolean("rewardClaimed", free.board.won) else recovery.claimed,
                 session("activity") { recovery.activity }, session("adventureSession", { recovery.adventure })?.takeIf { !it.quiz },
-                number("stars") { recovery.stars }, number("best3") { recovery.bestThree }, number("best4") { recovery.bestFour },
+                number("stars") { recovery.stars }, freeBest,
                 strings("stickers") { recovery.stickers },
                 if (data.has("results")) runCatching { decodeResultsChecked(data.getString("results")) }.getOrNull() ?: recovery.results else recovery.results,
                 player,
@@ -145,7 +161,9 @@ internal class SessionRepository(context: Context, name: String) : HanoiReposito
                 }).toString())
             .put("activity", value.activity?.encode() ?: JSONObject.NULL)
             .put("adventureSession", value.adventure?.encode() ?: JSONObject.NULL)
-            .put("stars", value.stars).put("best3", value.bestThree).put("best4", value.bestFour)
+            .put("stars", value.stars).put("freeBest", JSONObject().apply {
+                value.freeBest.forEach { (disks, steps) -> put(disks.toString(), steps) }
+            }.toString())
             .put("stickers", JSONArray(value.stickers.toList())).put("results", encodeResults(value.results))
             .put("player", JSONObject().put("id", value.player.id).put("displayName", value.player.displayName).toString())
             .put("completionRecords", encodeCompletionRecords(value.completionRecords))

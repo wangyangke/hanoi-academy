@@ -11,7 +11,7 @@ internal fun rankedResults(results: List<PersonalResult>, disks: Int, usedHint: 
         .sortedWith(compareBy<PersonalResult> { it.steps }.thenByDescending { it.completedAt }).take(5)
 
 internal fun keepResults(results: List<PersonalResult>): List<PersonalResult> = results
-    .filter { it.disks in 3..4 && it.steps >= (1 shl it.disks) - 1 && it.steps <= 10000 && it.completedAt >= 0 }
+    .filter { it.disks in 3..7 && it.steps >= (1 shl it.disks) - 1 && it.steps <= 10000 && it.completedAt >= 0 }
     .sortedByDescending { it.completedAt }
     .distinctBy { Triple(it.disks, it.steps, it.usedHint) }
     .groupBy { it.disks to it.usedHint }

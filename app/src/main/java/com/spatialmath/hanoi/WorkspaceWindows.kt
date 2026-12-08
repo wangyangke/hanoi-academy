@@ -200,7 +200,12 @@ internal fun TasksWindowPage(store: GameStore, modifier: Modifier = Modifier, on
         } else {
             Text("正在探索：${store.modeTitle}", color = KidsColors.violet, fontSize = 24.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (disks in 3..4) Action("自由搬家 · ${disks}环", !store.inTutorial, modifier = Modifier.weight(1f)) {
+                for (disks in listOf(3, 4, 5)) Action("自由搬家 · ${disks}环", !store.inTutorial, modifier = Modifier.weight(1f)) {
+                    store.requestFree(disks)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (disks in listOf(6, 7)) Action("自由搬家 · ${disks}环", !store.inTutorial, modifier = Modifier.weight(1f)) {
                     store.requestFree(disks)
                 }
             }

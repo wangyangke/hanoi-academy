@@ -10,8 +10,8 @@ android {
         applicationId = "com.spatialmath.hanoi"
         minSdk = 35
         targetSdk = 35
-        versionCode = 29
-        versionName = "0.18.0"
+        versionCode = 30
+        versionName = "0.19.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }

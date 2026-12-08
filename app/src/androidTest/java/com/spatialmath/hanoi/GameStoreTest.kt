@@ -101,7 +101,7 @@ class GameStoreTest {
             assertEquals(level.targetSteps, store.adventureBest[level.id])
             assertEquals(level.id + 1, store.stars)
             assertTrue(store.results.isEmpty())
-            assertEquals(0, store.bestThree); assertEquals(0, store.bestFour)
+            assertEquals(0, store.best(3)); assertEquals(0, store.best(4))
             val restored = restore(store).apply { exitTutorial() }
             assertTrue(restored.inAdventure)
             assertEquals(store.game, restored.game)
@@ -340,7 +340,7 @@ class GameStoreTest {
     }
     @Test fun rewardsPersistAndCannotBeFarmedByUndoOrReplay() = checkSession { store ->
         Solver.path(store.game.board).forEach { store.chooseColumn(it.from); store.chooseColumn(it.to) }
-        assertEquals(7, store.bestThree)
+        assertEquals(7, store.best(3))
         assertEquals(7, store.stars)
         assertTrue("independent3" in store.stickers)
         val restored = restore(store)
@@ -385,11 +385,11 @@ class GameStoreTest {
         store.chooseColumn(0); store.chooseColumn(1)
         store.chooseColumn(1); store.chooseColumn(0)
         Solver.path(store.game.board).forEach { store.chooseColumn(it.from); store.chooseColumn(it.to) }
-        assertEquals(9, store.bestThree)
+        assertEquals(9, store.best(3))
         assertEquals(5, store.stars)
         store.reset()
         Solver.path(store.game.board).forEach { store.chooseColumn(it.from); store.chooseColumn(it.to) }
-        assertEquals(7, store.bestThree)
+        assertEquals(7, store.best(3))
         assertEquals(8, store.stars)
         assertEquals(3, store.earnedStars)
         store.undo()

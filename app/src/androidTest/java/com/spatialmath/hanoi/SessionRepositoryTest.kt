@@ -32,6 +32,7 @@ class SessionRepositoryTest {
         assertEquals(free, migrated.free); assertTrue(migrated.hinted); assertTrue(migrated.claimed)
         assertEquals(7, migrated.stars); assertFalse(migrated.sound)
         assertEquals(setOf("complete3"), migrated.stickers)
+        assertEquals(7, migrated.freeBest[3])
         repository.save(migrated.copy(stars = 8)); repository.flushForTests()
         assertTrue(prefs.contains(SessionRepository.CURRENT))
         assertEquals(8, repository.load().stars)
@@ -58,12 +59,12 @@ class SessionRepositoryTest {
     @Test fun burstWritesAcrossOwnersKeepTheLatestWholeSnapshot() = isolated { repository ->
         val peer = SessionRepository(context, "test-repository")
         repeat(300) { i ->
-            (if (i % 2 == 0) repository else peer).save(SavedSession(stars = i, bestThree = i,
+            (if (i % 2 == 0) repository else peer).save(SavedSession(stars = i, freeBest = mapOf(3 to i),
                 activity = AdventureSession(false, 0, Game(Adventure.levels[0].start)), tutorialSeen = true))
         }
         peer.flushForTests()
         val saved = repository.load()
-        assertEquals(299, saved.stars); assertEquals(299, saved.bestThree)
+        assertEquals(299, saved.stars); assertEquals(299, saved.freeBest[3])
         assertEquals(Adventure.levels[0].start, saved.activity!!.game.board)
         assertTrue(saved.tutorialSeen)
         assertEquals(299, context.getSharedPreferences("test-repository", Context.MODE_PRIVATE).getInt("stars", 0))
@@ -89,6 +90,6 @@ class SessionRepositoryTest {
         val legacy = SessionRepository(context, "test-repository").load()
         assertEquals(LocalPlayer(), legacy.player)
         assertTrue(legacy.completionRecords.isEmpty())
-        assertEquals(7, legacy.bestThree)
+        assertEquals(7, legacy.freeBest[3])
     }
 }

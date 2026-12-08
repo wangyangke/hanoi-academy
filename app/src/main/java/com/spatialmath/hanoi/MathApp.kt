@@ -225,9 +225,16 @@ private fun StepsContent(store: GameStore, modifier: Modifier = Modifier) {
             Text(store.modeTitle, color = KidsColors.violet, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(store.objective, color = KidsColors.muted, fontSize = 22.sp)
             Action("回到自由搬家", modifier = Modifier.fillMaxWidth()) { store.resumeFree() }
-        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LevelCard("01", "轻松出发", "3 个小圆环", game.board.diskCount == 3, Modifier.weight(1f)) { if (game.board.diskCount != 3) requestLevel(3) }
-            LevelCard("02", "勇敢挑战", "4 个小圆环", game.board.diskCount == 4, Modifier.weight(1f)) { if (game.board.diskCount != 4) requestLevel(4) }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                LevelCard("01", "轻松出发", "3 个小圆环", 3, game.board.diskCount == 3, Modifier.weight(1f)) { if (game.board.diskCount != 3) requestLevel(3) }
+                LevelCard("02", "勇敢挑战", "4 个小圆环", 4, game.board.diskCount == 4, Modifier.weight(1f)) { if (game.board.diskCount != 4) requestLevel(4) }
+                LevelCard("03", "五环练习", "5 个小圆环", 5, game.board.diskCount == 5, Modifier.weight(1f)) { if (game.board.diskCount != 5) requestLevel(5) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                LevelCard("04", "六环挑战", "6 个小圆环", 6, game.board.diskCount == 6, Modifier.weight(1f)) { if (game.board.diskCount != 6) requestLevel(6) }
+                LevelCard("05", "七环大师", "7 个小圆环", 7, game.board.diskCount == 7, Modifier.weight(1f)) { if (game.board.diskCount != 7) requestLevel(7) }
+            }
         }
         Row(Modifier.fillMaxWidth()
             // design-style: design-surface main-status
@@ -251,9 +258,11 @@ private fun StepsContent(store: GameStore, modifier: Modifier = Modifier) {
             Celebration(store)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Action("再玩一次", modifier = Modifier.weight(1f)) { store.reset() }
-                Action(if (store.inAdventure) { if (store.levelId == Adventure.levels.lastIndex) "冒险地图" else "下一关" } else if (game.board.diskCount == 3) "挑战四环" else "回到三环", primary = true, modifier = Modifier.weight(1f)) {
+                Action(if (store.inAdventure) { if (store.levelId == Adventure.levels.lastIndex) "冒险地图" else "下一关" } else when (game.board.diskCount) {
+                    3 -> "挑战四环"; 4 -> "回到三环"; else -> "选择环数"
+                }, primary = true, modifier = Modifier.weight(1f)) {
                     if (store.inAdventure) { if (store.levelId == Adventure.levels.lastIndex) store.openMap() else store.startAdventure(store.levelId!! + 1) }
-                    else store.reset(if (game.board.diskCount == 3) 4 else 3)
+                    else when (game.board.diskCount) { 3 -> store.reset(4); 4 -> store.reset(3); else -> store.openMap() }
                 }
             }
         } else {
@@ -316,13 +325,13 @@ private fun StepsContent(store: GameStore, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LevelCard(number: String, title: String, subtitle: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun LevelCard(number: String, title: String, subtitle: String, disks: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(26.dp))
         // design-style: design-surface level-3
         .background(if (selected) KidsColors.violet else Color.White)
         .spatialHoverEffect()
         .clickable(role = Role.Button, onClick = onClick).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        BoardThumbnail(com.spatialmath.hanoi.core.Board.initial(if (number == "01") 3 else 4), Modifier.fillMaxWidth().height(82.dp))
+        BoardThumbnail(com.spatialmath.hanoi.core.Board.initial(disks), Modifier.fillMaxWidth().height(82.dp))
         Text(number, color = if (selected) KidsColors.selectedNumber else KidsColors.violet, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(title, color = if (selected) Color.White else KidsColors.ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text(subtitle, color = if (selected) KidsColors.selectedCaption else KidsColors.muted, fontSize = 21.sp)
@@ -484,7 +493,7 @@ private fun ResultMetric(label: String, value: String, fill: Color, modifier: Mo
 
 @Composable
 internal fun Collection(store: GameStore) {
-    var disks by remember { mutableStateOf(store.game.board.diskCount.takeIf { it in 3..4 } ?: 3) }
+    var disks by remember { mutableStateOf(store.game.board.diskCount.takeIf { it in 3..7 } ?: 3) }
     var withHints by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()
         // design-style: design-surface collection-button
@@ -510,7 +519,10 @@ internal fun Collection(store: GameStore) {
         recent.forEach { result -> CompletionHistoryRow(result) }
         Text("自由搬家成绩", color = KidsColors.ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (count in 3..4) Action("$count 个圆环", selected = disks == count, modifier = Modifier.weight(1f)) { disks = count }
+            for (count in listOf(3, 4, 5)) Action("$count 个圆环", selected = disks == count, modifier = Modifier.weight(1f)) { disks = count }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (count in listOf(6, 7)) Action("$count 个圆环", selected = disks == count, modifier = Modifier.weight(1f)) { disks = count }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Action("自己完成", selected = !withHints, modifier = Modifier.weight(1f), fill = KidsColors.mint) { withHints = false }
@@ -530,8 +542,8 @@ internal fun Collection(store: GameStore) {
                 Text(java.text.SimpleDateFormat("MM月dd日", java.util.Locale.CHINA).format(java.util.Date(result.completedAt)), color = KidsColors.muted, fontSize = 20.sp)
             }
         }
-        Text("相同步数只留一条路线；三环和四环分别记录。", color = KidsColors.muted, fontSize = 20.sp)
-        for (count in 3..4) Text("$count 环历史最好：" + (store.best(count).takeIf { it > 0 }?.let { "$it 步" } ?: "等待第一次完成"), color = KidsColors.muted, fontSize = 22.sp)
+        Text("相同步数只留一条路线；各环数分别记录。", color = KidsColors.muted, fontSize = 20.sp)
+        for (count in 3..7) Text("$count 环历史最好：" + (store.best(count).takeIf { it > 0 }?.let { "$it 步" } ?: "等待第一次完成"), color = KidsColors.muted, fontSize = 22.sp)
     }
 }
 
@@ -596,7 +608,7 @@ private fun Medal(id: String, earned: Boolean, modifier: Modifier) {
         drawCircle(if (earned) KidsColors.starFill else KidsColors.inactiveMedal, w * .46f, Offset(w * .5f, h * .40f))
         drawCircle(Color.White.copy(alpha = .65f), w * .37f, Offset(w * .5f, h * .40f), style = Stroke(w * .025f))
         if (id.startsWith("complete")) {
-            val count = if (id.endsWith("4")) 4 else 3
+            val count = id.removePrefix("complete").toIntOrNull() ?: 3
             for (row in 0 until count) {
                 val width = w * (.63f - row * .10f)
                 drawOval(accent, Offset((w - width) / 2, h * (.51f - row * .09f)), Size(width, h * .065f))
