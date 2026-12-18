@@ -28,6 +28,12 @@ class WorkspaceWindowLifecycleTest {
             assertTrue("Expected SDK windows: $windows, actual: ${store.supportWindowsReady}, boardReady=${store.boardReady}", ready)
         }
         context.startActivity(Intent(context, LaunchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // 开局不再自动展开支持窗口：未手动打开前就绪集合应为空。
+        awaitWindows(emptySet())
+        // 手动「全部展开」：逐窗口打开后全部就绪。
+        for (id in gameSupportWindows) {
+            instrumentation.runOnMainSync { context.openWindowContainer(id, GAME_WINDOW_TAG) }
+        }
         awaitWindows(expected)
         for (id in gameSupportWindows) {
             instrumentation.runOnMainSync { context.closeWindowContainer(id, GAME_WINDOW_TAG) }

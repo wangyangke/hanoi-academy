@@ -112,8 +112,12 @@ fun BoardPage(store: GameStore, modifier: Modifier = Modifier) {
                 android.util.Log.w("SpatialMath", "Window movement bar unavailable: ${result.code}")
             }
         }
-        LaunchedEffect(Unit) {
-            navigator.openGameWorkspace()
+        // 开局不再自动展开支持窗口；需要时由「全部展开」或单个入口手动打开。
+        LaunchedEffect(store.boardReady) {
+            if (store.boardReady && !store.hasSeenTutorial && !store.inTutorial) {
+                store.startTutorial()
+                store.markTutorialSeen()
+            }
         }
         ReplayPlayback(store)
         BoardVolume(store, Modifier.fillMaxSize())

@@ -197,6 +197,8 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
         get() = sessions.state.claimed
         set(value) { sessions.update { it.copy(claimed = value) } }
     private var tutorialSeen = loaded.tutorialSeen
+    /** Read-only flag for the first-launch auto-tutorial gate; manual replay still calls startTutorial(). */
+    internal val hasSeenTutorial get() = tutorialSeen
     private var usedHint: Boolean
         get() = activity?.hinted ?: freeUsedHint
         set(value) { activity?.let { activity = it.copy(hinted = value) } ?: run { freeUsedHint = value } }
@@ -219,6 +221,10 @@ class GameStore(context: Context, preferencesName: String = "hanoi",
         tutorial.exit()
         if (!tutorialSeen) { tutorialSeen = true; save() }
         message = "轮到你啦！每个站都一样：下面大，上面小。"
+    }
+    /** Mark the first-launch tutorial as shown immediately, so it never auto-starts again. */
+    internal fun markTutorialSeen() = transition {
+        if (!tutorialSeen) { tutorialSeen = true; save() }
     }
     var soundEnabled by mutableStateOf(loaded.sound)
         private set
